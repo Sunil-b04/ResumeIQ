@@ -1,15 +1,63 @@
-import google.generativeai as genai
+"""LLM layer for ResumeIQ (Groq / LLaMA). Keys come from env vars or Streamlit secrets, never from code."""
+import os
+import time
 
-genai.configure(api_key="AIzaSyCk7H4mo6pFLYlQLKK7NCMs_dY9mCumdN0")
-model = genai.GenerativeModel("gemini-1.5-flash")
+from groq import Groq
 
-def _ask(system, user, max_tokens=1024):
-    try:
-        prompt = f"{system}\n\n{user}"
-        response = model.generate_content(prompt)
-        return response.text.strip()
-    except Exception as e:
-        return f"AI Error: {str(e)}"
+MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+_client = None
+
+
+def _api_key() -> str:
+    key = os.getenv("GROQ_API_KEY", "")
+    if not key:
+        try:
+            import streamlit as st
+
+            def walk(o):
+                for k, v in o.items():
+                    if str(k).strip().lower() == "groq_api_key" and isinstance(v, str):
+                        return v
+                    if hasattr(v, "items"):
+                        r = walk(v)
+                        if r:
+                            return r
+                return ""
+
+            key = walk(st.secrets)
+        except Exception:
+            key = ""
+    return key.strip().strip(chr(34)).strip(chr(39))
+
+
+def _get_client() -> Groq:
+    global _client
+    if _client is None:
+        key = _api_key()
+        if not key:
+            raise RuntimeError("GROQ_API_KEY is not set (add it to .env or Streamlit secrets).")
+        _client = Groq(api_key=key)
+    return _client
+
+
+def _ask(system, user, max_tokens=1024, retries=3):
+    for attempt in range(retries):
+        try:
+            r = _get_client().chat.completions.create(
+                model=MODEL,
+                messages=[{"role": "system", "content": system},
+                          {"role": "user", "content": user}],
+                max_tokens=max_tokens,
+                temperature=0.4,
+            )
+            return r.choices[0].message.content.strip()
+        except RuntimeError as e:
+            return f"AI Error: {e}"
+        except Exception as e:
+            if attempt == retries - 1:
+                return f"AI Error: {e}"
+            time.sleep(2 ** attempt)
+
 
 def get_ats_feedback(resume_text, jd_text, ats_score):
     system = "You are an expert ATS specialist and resume coach. Give concise, actionable feedback in bullet points. Use emojis for clarity."
