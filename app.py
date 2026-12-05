@@ -424,6 +424,11 @@ section[data-testid="stSidebar"] .stRadio input:checked + label {
   background: transparent !important;
 }
 
+/* Hide Streamlit's automatic navigation */
+[data-testid="stSidebarNav"] {
+  display: none !important;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
@@ -558,13 +563,12 @@ if page == "Dashboard":
             cats = ["Keywords","Format","Sections","Impact","Skills"]
             vals = [r["keyword"]["score"], r["format"]["score"],
                     r["sections"]["score"], r["impact"]["score"], gap["score_pct"]]
-            # Single accent color for bars, muted for others
-            bar_colors = ["var(--accent)", "var(--fg-muted)", "var(--fg-muted)", "var(--fg-muted)", "var(--fg-muted)"]
+            # Use ember accent color for all bars
             fig = go.Figure(go.Bar(
                 x=vals, y=cats, orientation="h",
-                marker=dict(color=bar_colors),
+                marker=dict(color="#e85d3a"),
                 text=[f"{v}%" for v in vals], textposition="outside",
-                textfont=dict(color="var(--fg)", size=12),
+                textfont=dict(color="#1a1a1a", size=12),
             ))
             fig.update_layout(
                 paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
@@ -583,18 +587,18 @@ if page == "Dashboard":
                 labels=["Matched","Missing"],
                 values=[matched_count, missing_count],
                 hole=0.7,
-                marker=dict(colors=["var(--success)", "var(--error)"]),
+                marker=dict(colors=["#1a7f37", "#c02828"]),
                 textinfo="none",
             ))
             fig2.add_annotation(
                 text=f"{gap['score_pct']}%",
                 x=0.5, y=0.5, showarrow=False,
-                font=dict(size=28, color="var(--fg)"),
+                font=dict(size=28, color="#1a1a1a"),
             )
             fig2.update_layout(
                 paper_bgcolor="rgba(0,0,0,0)",
                 showlegend=True, height=220,
-                font=dict(color="var(--fg)"),
+                font=dict(color="#1a1a1a"),
                 margin=dict(l=10,r=10,t=10,b=10),
                 legend=dict(orientation="h", y=-0.1),
             )
@@ -1132,9 +1136,9 @@ elif page == "Application Tracker":
         for i, app in enumerate(filtered):
             with st.container():
                 col1, col2, col3, col4 = st.columns([3, 2, 2, 1])
-                col1.markdown(f"**{app['company']}** — {app['role']}")
-                col2.markdown(f"{app['date']}")
-                col3.markdown(f"{app['status']}")
+                col1.write(f"{app['company']} — {app['role']}")
+                col2.write(f"{app['date']}")
+                col3.write(f"{app['status']}")
                 if col4.button("Delete", key=f"del_{i}"):
                     idx = st.session_state.applications.index(app)
                     st.session_state.applications.pop(idx)
