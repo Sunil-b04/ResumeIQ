@@ -7,6 +7,7 @@ import streamlit as st
 import plotly.graph_objects as go
 import pandas as pd
 import db
+import secrets
 
 from auth_ui import require_login
 from resume_parser   import extract_text_from_pdf, detect_sections, extract_contact_info, clean_text
@@ -104,6 +105,21 @@ if "uid" not in st.session_state:
                 st.rerun()
             else:
                 st.error(err)
+
+    # Continue as Guest button
+    st.markdown("<div style='margin-top: var(--space-6);'></div>", unsafe_allow_html=True)
+    if st.button("Continue as guest", use_container_width=True, type="secondary"):
+        import db
+        # Generate random guest credentials
+        rand = secrets.token_hex(4)  # 8 random chars
+        guest_email = f"guest_{rand}@guest.local"
+        guest_password = secrets.token_urlsafe(12)
+        uid, err = db.signup(guest_email, guest_password)
+        if uid:
+            st.session_state.update(uid=uid, email=guest_email, is_guest=True)
+            st.rerun()
+        else:
+            st.error(err)
 
     st.stop()
 
@@ -604,7 +620,26 @@ with st.sidebar:
             st.success("Analysis complete")
 
     st.markdown("---")
+    # Guest notice
+    if st.session_state.get("is_guest"):
+        st.markdown("""
+        <div style='
+            background: var(--warning-light);
+            border: 1px solid var(--warning);
+            border-radius: var(--r-md);
+            padding: var(--space-3) var(--space-4);
+            margin-bottom: var(--space-3);
+            font-size: var(--text-sm);
+            color: var(--warning);
+        '>
+            ⚠ Guest session: your data is deleted when you log out.
+        </div>
+        """, unsafe_allow_html=True)
+
     if st.button("Log out", use_container_width=True, type="secondary"):
+        if st.session_state.get("is_guest"):
+            import db
+            db.delete_account(st.session_state["uid"])
         st.session_state.clear()
         st.rerun()
 

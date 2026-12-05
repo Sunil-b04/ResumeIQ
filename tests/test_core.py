@@ -59,3 +59,49 @@ def test_saved_resumes_rename_delete():
     db.delete_saved_resume(u1, rid)
     assert db.get_saved_resume(u1, rid) is None
     assert len(db.list_saved_resumes(u1)) == 0
+
+
+def test_guest_account_create_use_delete():
+    """Test that a guest account can be created, used, and fully deleted."""
+    # Create a guest-like account
+    uid, err = db.signup("guest_test123@guest.local", "Passw0rdx")
+    assert uid is not None
+    assert err == ""
+
+    # Verify login works
+    uid2, err = db.login("guest_test123@guest.local", "Passw0rdx")
+    assert uid2 == uid
+    assert err == ""
+
+    # Save a resume (simulating guest using the app)
+    rid = db.save_resume(uid, "Guest Resume", "ML Engineer", "resume text", 75)
+    assert rid is not None
+
+    # List saved resumes
+    resumes = db.list_saved_resumes(uid)
+    assert len(resumes) == 1
+    assert resumes[0]["name"] == "Guest Resume"
+
+    # Add an application
+    app_id = db.add_application(uid, "TestCo", "Software Engineer", 80, "job desc")
+    assert app_id is not None
+    apps = db.list_applications(uid)
+    assert len(apps) == 1
+
+    # Add score history
+    db.add_score(uid, 85, 80)
+    history = db.score_history(uid)
+    assert len(history) == 1
+
+    # Delete the account (simulating guest logout)
+    db.delete_account(uid)
+
+    # Verify all data is cascaded deleted
+    assert db.list_saved_resumes(uid) == []
+    assert db.list_applications(uid) == []
+    assert db.score_history(uid) == []
+
+    # Verify user can no longer login
+    uid3, err = db.login("guest_test123@guest.local", "Passw0rdx")
+    assert uid3 is None
+    assert "Wrong email or password" in err
