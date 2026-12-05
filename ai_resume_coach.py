@@ -8,15 +8,31 @@ MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
 _client = None
 
 
+def _find_key(obj):
+    """Search Streamlit secrets (top-level or inside any [section]) for GROQ_API_KEY."""
+    try:
+        items = obj.items()
+    except Exception:
+        return ""
+    for k, v in items:
+        if str(k).strip().lower() == "groq_api_key" and isinstance(v, str):
+            return v
+        if not isinstance(v, str):
+            found = _find_key(v)
+            if found:
+                return found
+    return ""
+
+
 def _api_key() -> str:
     key = os.getenv("GROQ_API_KEY", "")
     if not key:
         try:
             import streamlit as st
-            key = st.secrets.get("GROQ_API_KEY", "")
+            key = _find_key(st.secrets)
         except Exception:
             key = ""
-    return key
+    return key.strip().strip('"').strip("'")
 
 
 def _get_client() -> Groq:
