@@ -4,7 +4,7 @@ import time
 
 from groq import Groq
 
-MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+MODELS = [m.strip() for m in os.getenv("GROQ_MODEL", "openai/gpt-oss-120b,openai/gpt-oss-20b").split(",") if m.strip()]
 _client = None
 
 
@@ -40,23 +40,29 @@ def _get_client() -> Groq:
     return _client
 
 
-def _ask(system, user, max_tokens=1024, retries=3):
-    for attempt in range(retries):
-        try:
-            r = _get_client().chat.completions.create(
-                model=MODEL,
-                messages=[{"role": "system", "content": system},
-                          {"role": "user", "content": user}],
-                max_tokens=max_tokens,
-                temperature=0.4,
-            )
-            return r.choices[0].message.content.strip()
-        except RuntimeError as e:
-            return f"AI Error: {e}"
-        except Exception as e:
-            if attempt == retries - 1:
+def _ask(system, user, max_tokens=1024, retries=2):
+    """Try each model in MODELS (fallback on model-not-found); retry transient errors."""
+    last = ""
+    for model in MODELS:
+        for attempt in range(retries):
+            try:
+                r = _get_client().chat.completions.create(
+                    model=model,
+                    messages=[{"role": "system", "content": system},
+                              {"role": "user", "content": user}],
+                    max_tokens=max(max_tokens, 2048),
+                    temperature=0.4,
+                )
+                return (r.choices[0].message.content or "").strip()
+            except RuntimeError as e:
                 return f"AI Error: {e}"
-            time.sleep(2 ** attempt)
+            except Exception as e:
+                last = str(e)
+                if "model_not_found" in last or "does not exist" in last or "decommissioned" in last:
+                    break
+                if attempt < retries - 1:
+                    time.sleep(2 ** attempt)
+    return f"AI Error: {last}"
 
 
 def get_ats_feedback(resume_text, jd_text, ats_score):
