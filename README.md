@@ -6,7 +6,7 @@ rewrite summaries, generate cover letters, interview questions and learning road
 ## How it works
 - **Parsing:** `resume_parser.py` (pdfminer) extracts text, sections and contact info
 - **Scoring:** `ats_analyzer.py` blends keyword overlap with **TF-IDF cosine similarity (scikit-learn)**, plus format, section, impact and skill-gap scores
-- **LLM coach:** `ai_resume_coach.py` calls **Groq (LLaMA 3.3 70B)** with retries and backoff
+- **LLM coach:** `ai_resume_coach.py` calls **Groq (GPT-OSS 120B)** with retries and backoff
 - **UI:** Streamlit (`app.py`)
 
 ## Run locally
