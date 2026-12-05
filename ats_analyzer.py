@@ -6,6 +6,9 @@ Returns a structured report with sub-scores and recommendations.
 """
 
 import re
+
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
 from skill_extractor import extract_skills_from_text, compute_skill_gap
 
 
@@ -24,13 +27,25 @@ BAD_PATTERNS = [
 ]
 
 
+def tfidf_similarity(resume_text: str, jd_text: str) -> float:
+    """Cosine similarity (0-1) between resume and JD using TF-IDF unigrams+bigrams."""
+    if not resume_text.strip() or not jd_text.strip():
+        return 0.0
+    vec = TfidfVectorizer(stop_words="english", ngram_range=(1, 2), sublinear_tf=True)
+    m = vec.fit_transform([resume_text, jd_text])
+    return float(cosine_similarity(m[0], m[1])[0][0])
+
+
 def score_keywords(resume_text: str, jd_text: str) -> dict:
-    """Keyword overlap between resume and JD."""
+    """Keyword overlap blended 50/50 with TF-IDF cosine similarity."""
     resume_words = set(re.findall(r"\b\w{4,}\b", resume_text.lower()))
     jd_words     = set(re.findall(r"\b\w{4,}\b", jd_text.lower()))
     overlap      = resume_words & jd_words
-    pct = round(len(overlap) / len(jd_words) * 100) if jd_words else 0
-    return {"score": min(pct, 100), "matched": len(overlap), "total_jd": len(jd_words)}
+    overlap_pct  = len(overlap) / len(jd_words) * 100 if jd_words else 0
+    sim          = tfidf_similarity(resume_text, jd_text)
+    score        = round(0.5 * overlap_pct + 0.5 * min(sim * 250, 100))
+    return {"score": min(score, 100), "matched": len(overlap), "total_jd": len(jd_words),
+            "tfidf_similarity": round(sim, 3)}
 
 
 def score_format(resume_text: str) -> dict:

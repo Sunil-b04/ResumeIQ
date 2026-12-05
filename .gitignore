@@ -1,0 +1,13 @@
+.env
+*.db
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.vscode/
+templates/
+ResumeIQ_clean/
+ResumeIQ_clea/
+.env
+*.db

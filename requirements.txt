@@ -1,5 +1,5 @@
-streamlit
-google-generativeai
+streamlit>=1.35
+groq>=0.9
 pdfminer.six
 scikit-learn
 plotly
@@ -11,3 +11,4 @@ requests
 beautifulsoup4
 python-dotenv
 Pillow
+pytest
