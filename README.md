@@ -3,7 +3,7 @@
 **Analyze. Improve. Apply.**
 An AI career platform that scores your resume against a job description, shows exactly which skills you are missing, and helps you rewrite, tailor and track applications in one place.
 
-**Live demo:** [LIVE_APP_URL](LIVE_APP_URL)
+**Live demo:** [https://resumeiq-hyl69gm5rfvhhu2zss6ubu.streamlit.app/](https://resumeiq-hyl69gm5rfvhhu2zss6ubu.streamlit.app/)
 
 ![Dashboard](docs/screenshots/dashboard.png)
 
