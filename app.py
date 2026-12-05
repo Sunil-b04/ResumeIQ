@@ -6,7 +6,9 @@ Run with: streamlit run app.py
 import streamlit as st
 import plotly.graph_objects as go
 import pandas as pd
+import db
 
+from auth_ui import require_login
 from resume_parser   import extract_text_from_pdf, detect_sections, extract_contact_info, clean_text
 from skill_extractor import extract_skills_from_text, compute_skill_gap, group_skills_by_category
 from ats_analyzer    import full_ats_report
@@ -27,6 +29,83 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded",
 )
+
+# ── Global Login Gate ─────────────────────────────────────────────────────────
+# If no uid in session_state, render a clean centered login/signup page and stop
+if "uid" not in st.session_state:
+    # Hide sidebar and Streamlit's automatic navigation on login screen
+    st.markdown("""
+    <style>
+    [data-testid="stSidebar"] { display: none !important; }
+    [data-testid="stSidebarNav"] { display: none !important; }
+    </style>
+    """, unsafe_allow_html=True)
+
+    # Centered login container
+    st.markdown("""
+    <div style='
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 70vh;
+        text-align: center;
+        padding: var(--space-6);
+    '>
+      <div style='
+          font-family: "DM Sans", sans-serif;
+          font-size: var(--text-4xl);
+          font-weight: 600;
+          color: var(--fg);
+          letter-spacing: normal;
+          margin-bottom: var(--space-2);
+      '>ResumeIQ</div>
+      <div style='
+          font-size: var(--text-lg);
+          color: var(--fg-muted);
+          margin-bottom: var(--space-8);
+          max-width: 480px;
+      '>Analyze. Improve. Apply.</div>
+      <div style='
+          font-size: var(--text-base);
+          color: var(--fg-subtle);
+          margin-bottom: var(--space-10);
+          max-width: 480px;
+          line-height: 1.6;
+      '>Your AI career intelligence platform — ATS scoring, skill gap analysis, mock interviews, resume building, and live job search, all in one place.</div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    # Login/Signup tabs
+    tab_in, tab_up = st.tabs(["Log in", "Sign up"])
+
+    with tab_in:
+        st.markdown("")  # spacing
+        e = st.text_input("Email", key="li_e", label_visibility="collapsed", placeholder="Email")
+        p = st.text_input("Password", type="password", key="li_p", label_visibility="collapsed", placeholder="Password")
+        if st.button("Log in", use_container_width=True):
+            import db
+            uid, err = db.login(e, p)
+            if uid:
+                st.session_state.update(uid=uid, email=e.strip().lower())
+                st.rerun()
+            else:
+                st.error(err)
+
+    with tab_up:
+        st.markdown("")  # spacing
+        e = st.text_input("Email", key="su_e", label_visibility="collapsed", placeholder="Email")
+        p = st.text_input("Password (8+ chars, letters + numbers)", type="password", key="su_p", label_visibility="collapsed", placeholder="Password")
+        if st.button("Create account", use_container_width=True):
+            import db
+            uid, err = db.signup(e, p)
+            if uid:
+                st.session_state.update(uid=uid, email=e.strip().lower())
+                st.rerun()
+            else:
+                st.error(err)
+
+    st.stop()
 
 # ── Custom CSS ────────────────────────────────────────────────────────────────
 st.markdown("""
@@ -487,6 +566,7 @@ with st.sidebar:
             "LinkedIn Optimizer",
             "Real-time Tailoring",
             "Application Tracker",
+            "My Resumes",
         ],
         label_visibility="collapsed",
     )
@@ -522,6 +602,11 @@ with st.sidebar:
                 )
                 st.session_state.analyzed = True
             st.success("Analysis complete")
+
+    st.markdown("---")
+    if st.button("Log out", use_container_width=True, type="secondary"):
+        st.session_state.clear()
+        st.rerun()
 
 def need_analysis():
     st.info("Upload your resume and click **Analyze Now** to get started.")
@@ -1156,3 +1241,75 @@ elif page == "Application Tracker":
                 file_name="job_applications.csv",
                 mime="text/csv"
             )
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# MY RESUMES  (NEW)
+# ═══════════════════════════════════════════════════════════════════════════════
+elif page == "My Resumes":
+    st.markdown("### My Resumes")
+    st.markdown("Save and manage multiple versions of your resume for different target roles.")
+
+    uid = st.session_state["uid"]
+
+    # Save current resume section
+    if st.session_state.resume_text:
+        with st.expander("Save Current Resume", expanded=True):
+            col1, col2 = st.columns(2)
+            save_name = col1.text_input("Resume Name", placeholder="e.g., ML Engineer v2", key="save_resume_name")
+            save_role = col2.text_input("Target Role", placeholder="e.g., ML Engineer, SDE", key="save_resume_role")
+
+            ats_score = st.session_state.ats_report["overall"] if st.session_state.ats_report else 0
+            st.caption(f"Current ATS Score: {ats_score}%")
+
+            if st.button("Save Resume", use_container_width=True):
+                if save_name and save_role:
+                    db.save_resume(uid, save_name, save_role, st.session_state.resume_text, ats_score)
+                    st.success(f"Saved as '{save_name}' for {save_role}")
+                    st.rerun()
+                else:
+                    st.warning("Please enter both a name and target role.")
+    else:
+        st.info("Upload a resume in the sidebar to save it.")
+
+    st.markdown("---")
+
+    # List saved resumes
+    st.markdown("#### Saved Resumes")
+    saved = db.list_saved_resumes(uid)
+
+    if not saved:
+        st.info("No saved resumes yet. Save your current resume above.")
+    else:
+        for resume in saved:
+            with st.container():
+                col1, col2, col3, col4, col5 = st.columns([3, 2, 1, 1, 1])
+                col1.write(f"**{resume['name']}**")
+                col2.write(f"{resume['role']}")
+                col3.write(f"{resume['ats_score']}%")
+                col4.write(f"{pd.to_datetime(resume['created_at'], unit='s').strftime('%Y-%m-%d')}")
+
+                if col5.button("Load", key=f"load_{resume['id']}"):
+                    st.session_state.resume_text = resume['resume_text']
+                    st.session_state.sections = detect_sections(resume['resume_text'])
+                    st.session_state.contact_info = extract_contact_info(resume['resume_text'])
+                    st.session_state.resume_skills = extract_skills_from_text(resume['resume_text'])
+                    st.session_state.analyzed = False
+                    st.success(f"Loaded '{resume['name']}' as active resume")
+                    st.rerun()
+
+                # Rename and Delete buttons in an expander
+                with st.expander("Options", expanded=False):
+                    new_name = st.text_input("New name", value=resume['name'], key=f"rename_{resume['id']}")
+                    rc1, rc2 = st.columns(2)
+                    if rc1.button("Rename", key=f"do_rename_{resume['id']}"):
+                        if new_name and new_name != resume['name']:
+                            db.rename_saved_resume(uid, resume['id'], new_name)
+                            st.success("Renamed")
+                            st.rerun()
+                    if rc2.button("Delete", key=f"do_delete_{resume['id']}", type="secondary"):
+                        db.delete_saved_resume(uid, resume['id'])
+                        st.success("Deleted")
+                        st.rerun()
+
+                st.markdown("---")

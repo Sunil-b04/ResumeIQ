@@ -17,8 +17,11 @@ def _conn():
         company TEXT, role TEXT, status TEXT DEFAULT 'Saved', match_pct INTEGER, jd_text TEXT, notes TEXT, created_at REAL);
     CREATE TABLE IF NOT EXISTS score_history(id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
         ats_score INTEGER, match_pct INTEGER, created_at REAL);
+    CREATE TABLE IF NOT EXISTS saved_resumes(id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
+        name TEXT NOT NULL, role TEXT NOT NULL, resume_text TEXT NOT NULL, ats_score INTEGER, created_at REAL);
     CREATE INDEX IF NOT EXISTS ix_app_user ON applications(user_id);
-    CREATE INDEX IF NOT EXISTS ix_score_user ON score_history(user_id);""")
+    CREATE INDEX IF NOT EXISTS ix_score_user ON score_history(user_id);
+    CREATE INDEX IF NOT EXISTS ix_saved_resumes_user ON saved_resumes(user_id);""")
     return c
 
 
@@ -104,3 +107,48 @@ def score_history(uid):
 def delete_account(uid):
     with _conn() as c:
         c.execute("DELETE FROM app_users WHERE id=?", (uid,))
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Saved Resumes
+# ──────────────────────────────────────────────────────────────────────────────
+
+def save_resume(uid, name, role, resume_text, ats_score):
+    """Save a resume version for the user."""
+    with _conn() as c:
+        return c.execute(
+            "INSERT INTO saved_resumes(user_id, name, role, resume_text, ats_score, created_at) VALUES(?,?,?,?,?,?)",
+            (uid, name[:100], role[:100], resume_text, ats_score, time.time())
+        ).lastrowid
+
+
+def list_saved_resumes(uid):
+    """List all saved resumes for a user."""
+    with _conn() as c:
+        return [dict(r) for r in c.execute(
+            "SELECT * FROM saved_resumes WHERE user_id=? ORDER BY created_at DESC", (uid,)
+        )]
+
+
+def get_saved_resume(uid, resume_id):
+    """Get a specific saved resume."""
+    with _conn() as c:
+        row = c.execute(
+            "SELECT * FROM saved_resumes WHERE id=? AND user_id=?", (resume_id, uid)
+        ).fetchone()
+        return dict(row) if row else None
+
+
+def rename_saved_resume(uid, resume_id, new_name):
+    """Rename a saved resume."""
+    with _conn() as c:
+        c.execute(
+            "UPDATE saved_resumes SET name=? WHERE id=? AND user_id=?",
+            (new_name[:100], resume_id, uid)
+        )
+
+
+def delete_saved_resume(uid, resume_id):
+    """Delete a saved resume."""
+    with _conn() as c:
+        c.execute("DELETE FROM saved_resumes WHERE id=? AND user_id=?", (resume_id, uid))
