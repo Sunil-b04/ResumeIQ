@@ -23,7 +23,7 @@ from resume_builder  import build_resume_pdf
 # ── Page Config ───────────────────────────────────────────────────────────────
 st.set_page_config(
     page_title="ResumeIQ – AI Career Intelligence",
-    page_icon="🧠",
+    page_icon="",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -31,28 +31,399 @@ st.set_page_config(
 # ── Custom CSS ────────────────────────────────────────────────────────────────
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap');
+
+:root {
+  /* Paper/ink neutral ramp — warm, not blue */
+  --bg: #faf9f6;           /* paper */
+  --bg-elevated: #ffffff;  /* raised surface */
+  --fg: #1a1a1a;           /* ink */
+  --fg-muted: #6b6b6b;     /* muted ink */
+  --fg-subtle: #a3a3a3;    /* subtle ink */
+  --hairline: #e8e6e1;     /* paper fiber */
+  --hairline-strong: #d4d1ca;
+
+  /* Ember/coral accent — the highlighter */
+  --accent: #e85d3a;       /* ember */
+  --accent-hover: #d14a2e;
+  --accent-light: #fef3f0; /* 6% accent tint */
+
+  /* Functional colors (used sparingly, only for meaning) */
+  --success: #1a7f37;
+  --success-light: #f0fdf4;
+  --warning: #b85c00;
+  --warning-light: #fffbeb;
+  --error: #c02828;
+  --error-light: #fef2f2;
+
+  /* Radius scale */
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+  --r-full: 999px;
+
+  /* Spacing scale (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* Type scale */
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 18px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-3xl: 30px;
+  --text-4xl: 36px;
+}
 
 html, body, [class*="css"] { font-family: 'DM Sans', sans-serif !important; }
-.stApp { background: #050810 !important; }
-section[data-testid="stSidebar"] { background: #0d1117 !important; border-right: 1px solid rgba(99,179,255,0.12); }
-section[data-testid="stSidebar"] * { color: #e8edf5 !important; }
-.block-container { padding-top: 1.5rem !important; }
-[data-testid="stMetric"] { background: #0d1117; border: 1px solid rgba(99,179,255,0.12); border-radius: 16px; padding: 1rem 1.2rem; }
-[data-testid="stMetricValue"] { font-family: 'Playfair Display', serif !important; font-size: 2.2rem !important; color: #4f9eff !important; }
-.stButton > button { background: linear-gradient(135deg, #4f9eff, #a78bfa) !important; border: none !important; color: white !important; border-radius: 10px !important; font-weight: 600 !important; }
-.stButton > button:hover { opacity: 0.88 !important; }
-.stTabs [data-baseweb="tab-list"] { background: #0d1117 !important; border-radius: 12px; }
-.stTabs [aria-selected="true"] { background: linear-gradient(135deg, #4f9eff22, #a78bfa22) !important; color: #4f9eff !important; }
-[data-testid="stFileUploader"] { background: rgba(79,158,255,0.04) !important; border: 1.5px dashed rgba(79,158,255,0.3) !important; border-radius: 14px !important; }
-textarea, input[type="text"] { background: #161b27 !important; border: 1px solid rgba(99,179,255,0.2) !important; border-radius: 10px !important; color: #e8edf5 !important; }
-.chat-ai   { background: #161b27; border-radius: 12px; padding: 12px 16px; margin: 6px 0; border-left: 3px solid #4f9eff; color: #e8edf5; }
-.chat-user { background: rgba(79,158,255,0.12); border-radius: 12px; padding: 12px 16px; margin: 6px 0; text-align: right; border-right: 3px solid #a78bfa; color: #e8edf5; }
-.metric-chip { display:inline-block; padding:4px 12px; border-radius:99px; font-size:12px; font-weight:600; margin:3px; }
-.chip-green { background:rgba(52,211,153,0.12); color:#34d399; border:1px solid rgba(52,211,153,0.3); }
-.chip-red   { background:rgba(248,113,113,0.12); color:#f87171; border:1px solid rgba(248,113,113,0.3); }
-.chip-blue  { background:rgba(79,158,255,0.10); color:#4f9eff;  border:1px solid rgba(79,158,255,0.25); }
-.feature-card { background: #0d1117; border: 1px solid rgba(99,179,255,0.12); border-radius: 16px; padding: 20px; margin: 8px 0; }
+.stApp { background: var(--bg) !important; color: var(--fg) !important; }
+
+/* Sidebar — quiet, paper-like */
+section[data-testid="stSidebar"] {
+  background: var(--bg-elevated) !important;
+  border-right: 1px solid var(--hairline) !important;
+}
+section[data-testid="stSidebar"] * { color: var(--fg) !important; }
+section[data-testid="stSidebar"] .stMarkdown { color: var(--fg) !important; }
+
+.block-container {
+  padding-top: var(--space-6) !important;
+  padding-bottom: var(--space-10) !important;
+  max-width: 1200px !important;
+}
+
+/* Metrics — clean, no gradient text */
+[data-testid="stMetric"] {
+  background: var(--bg-elevated) !important;
+  border: 1px solid var(--hairline) !important;
+  border-radius: var(--r-lg) !important;
+  padding: var(--space-4) var(--space-5) !important;
+}
+[data-testid="stMetricLabel"] {
+  font-size: var(--text-sm) !important;
+  font-weight: 500 !important;
+  color: var(--fg-muted) !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+}
+[data-testid="stMetricValue"] {
+  font-family: 'DM Sans', sans-serif !important;
+  font-size: var(--text-3xl) !important;
+  font-weight: 600 !important;
+  color: var(--fg) !important;
+  line-height: 1.2 !important;
+}
+[data-testid="stMetricDelta"] {
+  font-size: var(--text-sm) !important;
+  color: var(--fg-muted) !important;
+}
+
+/* Buttons — solid, purposeful */
+.stButton > button {
+  background: var(--accent) !important;
+  border: none !important;
+  color: white !important;
+  border-radius: var(--r-md) !important;
+  font-weight: 500 !important;
+  font-size: var(--text-sm) !important;
+  padding: var(--space-2) var(--space-4) !important;
+  transition: background-color 0.15s ease, transform 0.05s ease !important;
+}
+.stButton > button:hover {
+  background: var(--accent-hover) !important;
+  opacity: 1 !important;
+}
+.stButton > button:active {
+  transform: scale(0.98) !important;
+}
+.stButton > button:focus-visible {
+  outline: 2px solid var(--accent) !important;
+  outline-offset: 2px !important;
+}
+
+/* Secondary button style */
+.stButton > button[kind="secondary"] {
+  background: var(--bg-elevated) !important;
+  border: 1px solid var(--hairline-strong) !important;
+  color: var(--fg) !important;
+}
+.stButton > button[kind="secondary"]:hover {
+  background: var(--accent-light) !important;
+  border-color: var(--accent) !important;
+}
+
+/* Tabs — clean underline style */
+.stTabs [data-baseweb="tab-list"] {
+  background: transparent !important;
+  border-bottom: 1px solid var(--hairline) !important;
+  border-radius: 0 !important;
+  gap: var(--space-6) !important;
+  padding-bottom: var(--space-1) !important;
+}
+.stTabs [data-baseweb="tab"] {
+  background: transparent !important;
+  border: none !important;
+  color: var(--fg-muted) !important;
+  font-weight: 500 !important;
+  font-size: var(--text-sm) !important;
+  padding: var(--space-3) 0 !important;
+  border-radius: 0 !important;
+}
+.stTabs [aria-selected="true"] {
+  background: transparent !important;
+  color: var(--accent) !important;
+  border-bottom: 2px solid var(--accent) !important;
+  margin-bottom: -1px !important;
+}
+
+/* File uploader — paper-like */
+[data-testid="stFileUploader"] {
+  background: var(--bg-elevated) !important;
+  border: 1px dashed var(--hairline-strong) !important;
+  border-radius: var(--r-lg) !important;
+}
+[data-testid="stFileUploader"]:hover {
+  border-color: var(--accent) !important;
+  background: var(--accent-light) !important;
+}
+
+/* Inputs — clean */
+textarea, input[type="text"], input[type="email"], input[type="password"],
+input[type="number"], input[type="search"], .stTextInput input, .stTextArea textarea,
+.stSelectbox [data-baseweb="select"] > div {
+  background: var(--bg-elevated) !important;
+  border: 1px solid var(--hairline-strong) !important;
+  border-radius: var(--r-md) !important;
+  color: var(--fg) !important;
+  font-size: var(--text-base) !important;
+  padding: var(--space-2) var(--space-3) !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+textarea:focus, input:focus, .stTextInput input:focus, .stTextArea textarea:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px var(--accent-light) !important;
+  outline: none !important;
+}
+
+/* Chat bubbles — document-like */
+.chat-ai, .chat-user {
+  background: var(--bg-elevated) !important;
+  border: 1px solid var(--hairline) !important;
+  border-radius: var(--r-lg) !important;
+  padding: var(--space-3) var(--space-4) !important;
+  margin: var(--space-2) 0 !important;
+  color: var(--fg) !important;
+  font-size: var(--text-base) !important;
+  line-height: 1.6 !important;
+}
+.chat-ai {
+  border-left: 2px solid var(--accent) !important;
+}
+.chat-user {
+  text-align: right !important;
+  border-right: 2px solid var(--accent) !important;
+  margin-left: auto !important;
+  max-width: 85% !important;
+}
+
+/* Chips — quiet, text-like */
+.metric-chip {
+  display: inline-block;
+  padding: var(--space-1) var(--space-3) !important;
+  border-radius: var(--r-full) !important;
+  font-size: var(--text-xs) !important;
+  font-weight: 500 !important;
+  margin: var(--space-1) !important;
+  border: 1px solid var(--hairline) !important;
+  background: var(--bg-elevated) !important;
+  color: var(--fg) !important;
+}
+
+/* Feature cards — raised paper */
+.feature-card {
+  background: var(--bg-elevated) !important;
+  border: 1px solid var(--hairline) !important;
+  border-radius: var(--r-lg) !important;
+  padding: var(--space-5) !important;
+  margin: var(--space-3) 0 !important;
+}
+
+/* Dividers */
+hr, .stMarkdown hr {
+  border: none !important;
+  border-top: 1px solid var(--hairline) !important;
+  margin: var(--space-6) 0 !important;
+}
+
+/* Progress bar — quiet */
+.stProgress > div > div {
+  background: var(--accent) !important;
+  border-radius: var(--r-full) !important;
+}
+.stProgress > div {
+  background: var(--hairline) !important;
+  border-radius: var(--r-full) !important;
+  height: 6px !important;
+}
+
+/* Expander */
+.streamlit-expanderHeader {
+  background: var(--bg-elevated) !important;
+  border: 1px solid var(--hairline) !important;
+  border-radius: var(--r-md) !important;
+  font-weight: 500 !important;
+  color: var(--fg) !important;
+}
+.streamlit-expanderContent {
+  border: 1px solid var(--hairline) !important;
+  border-top: none !important;
+  border-radius: 0 0 var(--r-md) var(--r-md) !important;
+  background: var(--bg) !important;
+  padding: var(--space-4) !important;
+}
+
+/* Selectbox */
+.stSelectbox [data-baseweb="select"] > div {
+  background: var(--bg-elevated) !important;
+  border: 1px solid var(--hairline-strong) !important;
+}
+.stSelectbox [data-baseweb="popover"] {
+  background: var(--bg-elevated) !important;
+  border: 1px solid var(--hairline-strong) !important;
+}
+
+/* Slider */
+.stSlider [data-baseweb="slider"] {
+  color: var(--accent) !important;
+}
+
+/* Download button */
+.stDownloadButton > button {
+  background: var(--bg-elevated) !important;
+  border: 1px solid var(--hairline-strong) !important;
+  color: var(--fg) !important;
+}
+.stDownloadButton > button:hover {
+  background: var(--accent-light) !important;
+  border-color: var(--accent) !important;
+}
+
+/* Link button */
+.stLinkButton > a {
+  background: var(--accent) !important;
+  color: white !important;
+  border-radius: var(--r-md) !important;
+}
+.stLinkButton > a:hover {
+  background: var(--accent-hover) !important;
+}
+
+/* Info/warning/error boxes — quiet */
+.stAlert {
+  border-radius: var(--r-md) !important;
+  border: 1px solid var(--hairline-strong) !important;
+  background: var(--bg-elevated) !important;
+}
+.stAlert.info {
+  border-left: 3px solid var(--accent) !important;
+}
+.stAlert.success {
+  border-left: 3px solid var(--success) !important;
+}
+.stAlert.warning {
+  border-left: 3px solid var(--warning) !important;
+}
+.stAlert.error {
+  border-left: 3px solid var(--error) !important;
+}
+
+/* Dataframe */
+.stDataFrame {
+  border: 1px solid var(--hairline) !important;
+  border-radius: var(--r-lg) !important;
+  overflow: hidden !important;
+}
+
+/* Headings — calm hierarchy */
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'DM Sans', sans-serif !important;
+  font-weight: 600 !important;
+  color: var(--fg) !important;
+  line-height: 1.3 !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+}
+h1 { font-size: var(--text-4xl) !important; }
+h2 { font-size: var(--text-3xl) !important; }
+h3 { font-size: var(--text-2xl) !important; }
+h4 { font-size: var(--text-xl) !important; }
+h5 { font-size: var(--text-lg) !important; }
+h6 { font-size: var(--text-base) !important; }
+
+/* Body text */
+p, li, span, div {
+  color: var(--fg) !important;
+  line-height: 1.6 !important;
+}
+.stMarkdown p { color: var(--fg) !important; }
+
+/* Caption / muted text */
+.stCaption, .stMarkdown small, [data-testid="stCaption"] {
+  color: var(--fg-muted) !important;
+  font-size: var(--text-sm) !important;
+}
+
+/* Sidebar radio — clean list */
+section[data-testid="stSidebar"] .stRadio > label {
+  display: block !important;
+  padding: var(--space-2) var(--space-3) !important;
+  margin: var(--space-1) 0 !important;
+  border-radius: var(--r-md) !important;
+  cursor: pointer !important;
+  font-weight: 500 !important;
+  color: var(--fg) !important;
+  font-size: var(--text-sm) !important;
+  transition: background-color 0.15s ease, color 0.15s ease !important;
+}
+section[data-testid="stSidebar"] .stRadio > label:hover {
+  background: var(--accent-light) !important;
+  color: var(--accent) !important;
+}
+section[data-testid="stSidebar"] .stRadio [data-testid="stMarkdownContainer"] {
+  color: inherit !important;
+}
+section[data-testid="stSidebar"] .stRadio input:checked + label {
+  background: var(--accent) !important;
+  color: white !important;
+}
+
+/* Number input */
+.stNumberInput input {
+  background: var(--bg-elevated) !important;
+  border: 1px solid var(--hairline-strong) !important;
+  border-radius: var(--r-md) !important;
+}
+
+/* Spinner */
+.stSpinner > div {
+  border-top-color: var(--accent) !important;
+}
+
+/* Plotly charts — will be handled in chart code */
+.js-plotly-plot {
+  background: transparent !important;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
@@ -83,13 +454,12 @@ _init_state()
 # ── SIDEBAR ───────────────────────────────────────────────────────────────────
 with st.sidebar:
     st.markdown("""
-    <div style='padding:8px 0 16px'>
-      <div style='font-family:"Playfair Display",serif;font-size:1.5rem;
-                  background:linear-gradient(90deg,#e8edf5,#4f9eff);
-                  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
-                  font-weight:700'>🧠 ResumeIQ</div>
-      <div style='font-size:10px;letter-spacing:2px;color:#6b7a99;text-transform:uppercase'>
-        AI Career Intelligence</div>
+    <div style='padding: var(--space-3) 0 var(--space-5)'>
+      <div style='font-family:"DM Sans",sans-serif;font-size:var(--text-2xl);
+                  font-weight:600;color:var(--fg);letter-spacing:normal'>
+        ResumeIQ</div>
+      <div style='font-size:var(--text-xs);color:var(--fg-muted);margin-top:var(--space-1)'>
+        Analyze. Improve. Apply.</div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -98,21 +468,22 @@ with st.sidebar:
     page = st.radio(
         "Navigation",
         [
-            "⚡ Dashboard",
-            "🎯 ATS Analysis",
-            "🔧 Skill Gap",
-            "💼 Career Match",
-            "🗺️ Learning Roadmap",
-            "📝 Resume Feedback",
-            "🌐 Live Jobs",
-            "💬 Resume Chatbot",
-            "🏗️ Resume Builder",
-            "🎤 Mock Interview",
-            "💰 Salary Estimator",
-            "🔗 LinkedIn Optimizer",
-            "⚡ Real-time Tailoring",
-            "📊 Application Tracker",
+            "Dashboard",
+            "ATS Analysis",
+            "Skill Gap",
+            "Career Match",
+            "Learning Roadmap",
+            "Resume Feedback",
+            "Live Jobs",
+            "Resume Chatbot",
+            "Resume Builder",
+            "Mock Interview",
+            "Salary Estimator",
+            "LinkedIn Optimizer",
+            "Real-time Tailoring",
+            "Application Tracker",
         ],
+        label_visibility="collapsed",
     )
 
     st.markdown("---")
@@ -125,16 +496,16 @@ with st.sidebar:
         st.session_state.sections      = detect_sections(text)
         st.session_state.contact_info  = extract_contact_info(text)
         st.session_state.resume_skills = extract_skills_from_text(text)
-        st.success(f"✅ {pdf_file.name}")
+        st.success(f"{pdf_file.name}")
 
     st.markdown("**Job Description**")
-    jd = st.text_area("", placeholder="Paste the target JD here…",
+    jd = st.text_area("", placeholder="Paste job description…",
                       height=100, label_visibility="collapsed", key="jd_input")
     if jd:
         st.session_state.jd_text   = jd
         st.session_state.jd_skills = extract_skills_from_text(jd)
 
-    if st.button("⚡ Analyze Now", use_container_width=True):
+    if st.button("Analyze Now", use_container_width=True):
         if not st.session_state.resume_text:
             st.error("Please upload a resume first.")
         else:
@@ -145,57 +516,59 @@ with st.sidebar:
                     st.session_state.sections,
                 )
                 st.session_state.analyzed = True
-            st.success("Analysis complete!")
+            st.success("Analysis complete")
 
 def need_analysis():
-    st.info("⬆️ Upload your resume and click **Analyze Now** to get started.")
+    st.info("Upload your resume and click **Analyze Now** to get started.")
 
 
-# ══════════════════════════════════════════════════════════════════════════════
+# ═══════════════════════════════════════════════════════════════════════════════
 # DASHBOARD
-# ══════════════════════════════════════════════════════════════════════════════
-if page == "⚡ Dashboard":
-    st.markdown("### Career Intelligence Dashboard")
+# ═══════════════════════════════════════════════════════════════════════════════
+if page == "Dashboard":
+    st.markdown("### Resume Analysis Dashboard")
 
     if not st.session_state.analyzed:
         need_analysis()
         st.markdown("---")
-        st.markdown("#### 🚀 What ResumeIQ can do for you")
-        cols = st.columns(4)
+        st.markdown("#### What ResumeIQ does")
+        cols = st.columns(3)
         feats = [
-            ("🎯", "ATS Scoring",      "Know exactly why ATS rejects your resume"),
-            ("🔧", "Skill Gap",        "See what skills you're missing"),
-            ("🎤", "Mock Interview",   "AI interviews you and gives feedback"),
-            ("💰", "Salary Estimator", "Know your market worth in India"),
+            ("ATS Scoring",      "Score your resume against a job description"),
+            ("Skill Gap",        "See exactly which skills you're missing"),
+            ("Mock Interview",   "Practice with AI and get detailed feedback"),
         ]
-        for col, (icon, title, desc) in zip(cols, feats):
-            col.markdown(f"**{icon} {title}**\n\n{desc}")
+        for col, (title, desc) in zip(cols, feats):
+            col.markdown(f"**{title}**\n\n{desc}")
     else:
         r   = st.session_state.ats_report
         gap = r["skills"]
 
         c1, c2, c3, c4 = st.columns(4)
-        c1.metric("🎯 ATS Score",      f"{r['overall']}%",   "vs 60% avg")
-        c2.metric("🔧 Skills Matched",  f"{len(gap['matched'])}/{len(gap['matched'])+len(gap['missing'])}")
-        c3.metric("📊 Keyword Match",   f"{r['keyword']['score']}%")
-        c4.metric("💪 Impact Score",    f"{r['impact']['score']}%")
+        c1.metric("ATS Score",      f"{r['overall']}%")
+        c2.metric("Skills Matched",  f"{len(gap['matched'])}/{len(gap['matched'])+len(gap['missing'])}")
+        c3.metric("Keyword Match",   f"{r['keyword']['score']}%")
+        c4.metric("Impact Score",    f"{r['impact']['score']}%")
 
         st.markdown("---")
         col1, col2 = st.columns(2)
 
         with col1:
-            st.markdown("#### 🎯 ATS Breakdown")
+            st.markdown("#### ATS Breakdown")
             cats = ["Keywords","Format","Sections","Impact","Skills"]
             vals = [r["keyword"]["score"], r["format"]["score"],
                     r["sections"]["score"], r["impact"]["score"], gap["score_pct"]]
+            # Single accent color for bars, muted for others
+            bar_colors = ["var(--accent)", "var(--fg-muted)", "var(--fg-muted)", "var(--fg-muted)", "var(--fg-muted)"]
             fig = go.Figure(go.Bar(
                 x=vals, y=cats, orientation="h",
-                marker=dict(color=["#4f9eff","#a78bfa","#34d399","#f5c842","#4f9eff"]),
+                marker=dict(color=bar_colors),
                 text=[f"{v}%" for v in vals], textposition="outside",
+                textfont=dict(color="var(--fg)", size=12),
             ))
             fig.update_layout(
                 paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-                font=dict(color="#e8edf5", size=12),
+                font=dict(color="var(--fg)", size=12),
                 margin=dict(l=10,r=40,t=10,b=10),
                 xaxis=dict(range=[0,115], showgrid=False, zeroline=False, showticklabels=False),
                 yaxis=dict(showgrid=False), height=220,
@@ -203,30 +576,32 @@ if page == "⚡ Dashboard":
             st.plotly_chart(fig, use_container_width=True)
 
         with col2:
-            st.markdown("#### 🔧 Skill Match")
+            st.markdown("#### Skill Match")
+            matched_count = len(gap["matched"])
+            missing_count = max(len(gap["missing"]), 1)
             fig2 = go.Figure(go.Pie(
                 labels=["Matched","Missing"],
-                values=[len(gap["matched"]), max(len(gap["missing"]),1)],
+                values=[matched_count, missing_count],
                 hole=0.7,
-                marker=dict(colors=["#34d399","#f87171"]),
+                marker=dict(colors=["var(--success)", "var(--error)"]),
                 textinfo="none",
             ))
             fig2.add_annotation(
                 text=f"{gap['score_pct']}%",
                 x=0.5, y=0.5, showarrow=False,
-                font=dict(size=28, color="#e8edf5"),
+                font=dict(size=28, color="var(--fg)"),
             )
             fig2.update_layout(
                 paper_bgcolor="rgba(0,0,0,0)",
                 showlegend=True, height=220,
-                font=dict(color="#e8edf5"),
+                font=dict(color="var(--fg)"),
                 margin=dict(l=10,r=10,t=10,b=10),
                 legend=dict(orientation="h", y=-0.1),
             )
             st.plotly_chart(fig2, use_container_width=True)
 
         if r["recommendations"]:
-            st.markdown("#### ⚡ Top Recommendations")
+            st.markdown("#### Top Recommendations")
             for rec in r["recommendations"]:
                 st.markdown(f"- {rec}")
 
@@ -234,7 +609,7 @@ if page == "⚡ Dashboard":
 # ══════════════════════════════════════════════════════════════════════════════
 # ATS ANALYSIS
 # ══════════════════════════════════════════════════════════════════════════════
-elif page == "🎯 ATS Analysis":
+elif page == "ATS Analysis":
     st.markdown("### ATS Analysis")
     if not st.session_state.analyzed:
         need_analysis()
@@ -249,22 +624,22 @@ elif page == "🎯 ATS Analysis":
         st.markdown("---")
         col1, col2 = st.columns(2)
         with col1:
-            st.markdown("#### ✅ What's Working")
+            st.markdown("#### What's Working")
             for s in r["sections"]["present"]:
-                st.markdown(f"✅ **{s.title()}** section detected")
+                st.markdown(f"**{s.title()}** section detected")
             if r["impact"]["has_metrics"]:
-                st.markdown("✅ Quantified achievements found")
+                st.markdown("Quantified achievements found")
             if r["impact"]["action_verbs"]:
-                st.markdown(f"✅ Action verbs: {', '.join(r['impact']['action_verbs'][:6])}")
+                st.markdown(f"Action verbs: {', '.join(r['impact']['action_verbs'][:6])}")
         with col2:
-            st.markdown("#### ❌ Issues Found")
+            st.markdown("#### Issues Found")
             for issue in r["format"]["issues"]:
-                st.markdown(f"⚠️ {issue}")
+                st.markdown(f"- {issue}")
             for missing in r["sections"]["missing"]:
-                st.markdown(f"❌ Missing: **{missing.title()}**")
+                st.markdown(f"- Missing: **{missing.title()}**")
         st.markdown("---")
-        if st.button("🤖 Get AI Feedback"):
-            with st.spinner("Gemini is reviewing…"):
+        if st.button("Get AI Feedback"):
+            with st.spinner("Analyzing…"):
                 feedback = get_ats_feedback(
                     st.session_state.resume_text,
                     st.session_state.jd_text,
@@ -276,8 +651,8 @@ elif page == "🎯 ATS Analysis":
 # ══════════════════════════════════════════════════════════════════════════════
 # SKILL GAP
 # ══════════════════════════════════════════════════════════════════════════════
-elif page == "🔧 Skill Gap":
-    st.markdown("### Skill Gap Analysis")
+elif page == "Skill Gap":
+    st.markdown("### Skill Gap")
     if not st.session_state.resume_skills:
         need_analysis()
     else:
@@ -295,31 +670,31 @@ elif page == "🔧 Skill Gap":
         st.markdown("---")
         col1, col2 = st.columns(2)
         with col1:
-            st.markdown("#### ✅ Your Skills")
+            st.markdown("#### Your Skills")
             grouped = group_skills_by_category(st.session_state.resume_skills)
             for cat, skills in grouped.items():
                 st.markdown(f"**{cat}**")
-                chips = " ".join(f'<span class="metric-chip chip-green">{s}</span>' for s in skills)
+                chips = " ".join(f'<span class="metric-chip">{s}</span>' for s in skills)
                 st.markdown(chips, unsafe_allow_html=True)
                 st.markdown("")
         with col2:
-            st.markdown("#### ❌ Missing Skills" if gap["missing"] else "#### 🎉 No Gaps!")
+            st.markdown("#### Missing Skills" if gap["missing"] else "#### No Gaps")
             if gap["missing"]:
                 for s in gap["missing"]:
-                    st.markdown(f'<span class="metric-chip chip-red">{s}</span>', unsafe_allow_html=True)
+                    st.markdown(f'<span class="metric-chip">{s}</span>', unsafe_allow_html=True)
             else:
-                st.success("Your skills fully cover the JD!")
+                st.success("Your skills fully cover the JD.")
 
 
 # ══════════════════════════════════════════════════════════════════════════════
 # CAREER MATCH
 # ══════════════════════════════════════════════════════════════════════════════
-elif page == "💼 Career Match":
+elif page == "Career Match":
     st.markdown("### Career Match")
     if not st.session_state.resume_text:
         need_analysis()
     else:
-        if st.button("🤖 Generate Career Recommendations"):
+        if st.button("Generate Career Recommendations"):
             with st.spinner("Analyzing your career potential…"):
                 recs = recommend_career_paths(
                     st.session_state.resume_text,
@@ -331,11 +706,11 @@ elif page == "💼 Career Match":
 # ══════════════════════════════════════════════════════════════════════════════
 # LEARNING ROADMAP
 # ══════════════════════════════════════════════════════════════════════════════
-elif page == "🗺️ Learning Roadmap":
+elif page == "Learning Roadmap":
     st.markdown("### Learning Roadmap")
-    target_role = st.text_input("Target Role", placeholder="e.g. Senior ML Engineer")
+    target_role = st.text_input("Target Role", placeholder="Senior ML Engineer")
     missing = st.session_state.ats_report["skills"]["missing"] if st.session_state.ats_report else []
-    if st.button("🗺️ Generate Roadmap"):
+    if st.button("Generate Roadmap"):
         if not target_role:
             st.warning("Please enter your target role.")
         else:
@@ -347,15 +722,15 @@ elif page == "🗺️ Learning Roadmap":
 # ══════════════════════════════════════════════════════════════════════════════
 # RESUME FEEDBACK
 # ══════════════════════════════════════════════════════════════════════════════
-elif page == "📝 Resume Feedback":
+elif page == "Resume Feedback":
     st.markdown("### Resume Feedback")
     if not st.session_state.resume_text:
         need_analysis()
     else:
-        tab1, tab2, tab3 = st.tabs(["✍️ Rewrite Summary", "💪 Improve Bullets", "📄 Cover Letter"])
+        tab1, tab2, tab3 = st.tabs(["Rewrite Summary", "Improve Bullets", "Cover Letter"])
 
         with tab1:
-            if st.button("✨ Rewrite My Summary"):
+            if st.button("Rewrite My Summary"):
                 with st.spinner("Writing…"):
                     s = rewrite_summary(st.session_state.resume_text, st.session_state.jd_text)
                 st.success(s)
@@ -363,7 +738,7 @@ elif page == "📝 Resume Feedback":
         with tab2:
             role    = st.text_input("Target role", placeholder="Senior ML Engineer")
             bullets = st.text_area("Paste your bullets", height=150)
-            if st.button("💪 Improve Bullets"):
+            if st.button("Improve Bullets"):
                 if bullets and role:
                     with st.spinner("Rewriting…"):
                         improved = improve_bullet_points(bullets, role)
@@ -373,7 +748,7 @@ elif page == "📝 Resume Feedback":
             col1, col2 = st.columns(2)
             company = col1.text_input("Company", placeholder="Google")
             role    = col2.text_input("Role",    placeholder="ML Engineer")
-            if st.button("📄 Generate Cover Letter"):
+            if st.button("Generate Cover Letter"):
                 if company and role:
                     with st.spinner("Writing…"):
                         letter = generate_cover_letter(
@@ -382,18 +757,18 @@ elif page == "📝 Resume Feedback":
                             company, role,
                         )
                     st.markdown(letter)
-                    st.download_button("📥 Download", letter, file_name="cover_letter.txt")
+                    st.download_button("Download", letter, file_name="cover_letter.txt")
 
 
 # ══════════════════════════════════════════════════════════════════════════════
 # LIVE JOBS
 # ══════════════════════════════════════════════════════════════════════════════
-elif page == "🌐 Live Jobs":
+elif page == "Live Jobs":
     st.markdown("### Live Jobs")
     col1, col2, col3 = st.columns([2,1,1])
     query    = col1.text_input("Search", placeholder="ML Engineer", label_visibility="collapsed")
     location = col2.text_input("Location", value="Remote",          label_visibility="collapsed")
-    search   = col3.button("🔍 Search", use_container_width=True)
+    search   = col3.button("Search", use_container_width=True)
 
     if search or not query:
         q = query or "machine learning engineer"
@@ -403,28 +778,28 @@ elif page == "🌐 Live Jobs":
             col1, col2 = st.columns([4,1])
             with col1:
                 st.markdown(f"**{job['title']}** — {job['company']}")
-                st.caption(f"📍 {job['location']}  |  💰 {job['salary']}  |  ⏰ {job['posted']}")
+                st.caption(f"{job['location']}  |  {job['salary']}  |  {job['posted']}")
             with col2:
                 if job.get("url") and job["url"] != "#":
-                    st.link_button("Apply →", job["url"])
+                    st.link_button("Apply", job["url"])
             st.markdown("---")
 
 
 # ══════════════════════════════════════════════════════════════════════════════
 # RESUME CHATBOT
 # ══════════════════════════════════════════════════════════════════════════════
-elif page == "💬 Resume Chatbot":
+elif page == "Resume Chatbot":
     st.markdown("### AI Resume Coach")
     if not st.session_state.resume_text:
         need_analysis()
     else:
         for msg in st.session_state.chat_history:
             if msg["role"] == "user":
-                st.markdown(f'<div class="chat-user">👤 {msg["content"]}</div>', unsafe_allow_html=True)
+                st.markdown(f'<div class="chat-user">{msg["content"]}</div>', unsafe_allow_html=True)
             else:
-                st.markdown(f'<div class="chat-ai">🧠 {msg["content"]}</div>', unsafe_allow_html=True)
+                st.markdown(f'<div class="chat-ai">{msg["content"]}</div>', unsafe_allow_html=True)
 
-        user_msg = st.chat_input("Ask me anything about your resume…")
+        user_msg = st.chat_input("Ask me anything about your resume")
         if user_msg:
             st.session_state.chat_history.append({"role": "user", "content": user_msg})
             with st.spinner("Thinking…"):
@@ -439,7 +814,7 @@ elif page == "💬 Resume Chatbot":
             st.session_state.chat_history.append({"role": "assistant", "content": reply})
             st.rerun()
 
-        if st.button("🗑️ Clear Chat"):
+        if st.button("Clear Chat"):
             st.session_state.chat_history = []
             st.rerun()
 
@@ -447,9 +822,9 @@ elif page == "💬 Resume Chatbot":
 # ══════════════════════════════════════════════════════════════════════════════
 # RESUME BUILDER
 # ══════════════════════════════════════════════════════════════════════════════
-elif page == "🏗️ Resume Builder":
+elif page == "Resume Builder":
     st.markdown("### Resume Builder")
-    tab1, tab2, tab3, tab4 = st.tabs(["👤 Personal", "💼 Experience", "🎓 Education & Skills", "📥 Export"])
+    tab1, tab2, tab3, tab4 = st.tabs(["Personal", "Experience", "Education & Skills", "Export"])
 
     with tab1:
         col1, col2 = st.columns(2)
@@ -461,7 +836,7 @@ elif page == "🏗️ Resume Builder":
         github   = col2.text_input("GitHub",       key="b_gh",    placeholder="janesmith")
         location = st.text_input("Location",       key="b_loc",   placeholder="Pune, India")
         summary  = st.text_area("Summary",         key="b_sum",   height=100,
-                                placeholder="2-3 sentences about your expertise…")
+                                placeholder="2-3 sentences about your expertise")
 
     with tab2:
         exp_entries = []
@@ -472,7 +847,7 @@ elif page == "🏗️ Resume Builder":
                 company  = st.text_input("Company",  key=f"e_comp_{i}", placeholder="Google")
                 duration = st.text_input("Duration", key=f"e_dur_{i}",  placeholder="Jan 2022 – Present")
                 bullets  = st.text_area("Achievements", key=f"e_bul_{i}", height=100,
-                                        placeholder="• Reduced latency by 40%")
+                                        placeholder="Reduced latency by 40%")
                 exp_entries.append({
                     "role": role, "company": company, "duration": duration,
                     "bullets": [b.lstrip("•- ").strip() for b in bullets.splitlines() if b.strip()]
@@ -493,13 +868,13 @@ elif page == "🏗️ Resume Builder":
         with col2:
             st.markdown("#### Skills")
             skills_raw = st.text_area("Skills (comma separated)", key="b_skills", height=100,
-                                      placeholder="Python, TensorFlow, Docker…")
+                                      placeholder="Python, TensorFlow, Docker")
             st.markdown("#### Certifications")
             certs_raw = st.text_area("Certifications", key="b_certs", height=80,
                                      placeholder="AWS ML Specialty\nGoogle Cloud")
 
     with tab4:
-        if st.button("📥 Generate & Download PDF", use_container_width=True):
+        if st.button("Generate & Download PDF", use_container_width=True):
             data = {
                 "name":     st.session_state.get("b_name",""),
                 "title":    st.session_state.get("b_title",""),
@@ -517,7 +892,7 @@ elif page == "🏗️ Resume Builder":
             with st.spinner("Building PDF…"):
                 pdf_bytes = build_resume_pdf(data)
             st.download_button(
-                "📄 Download Resume PDF",
+                "Download Resume PDF",
                 data=pdf_bytes,
                 file_name="My_Resume.pdf",
                 mime="application/pdf",
@@ -528,24 +903,24 @@ elif page == "🏗️ Resume Builder":
 # ══════════════════════════════════════════════════════════════════════════════
 # MOCK INTERVIEW AI  (NEW)
 # ══════════════════════════════════════════════════════════════════════════════
-elif page == "🎤 Mock Interview":
-    st.markdown("### Mock Interview AI")
-    st.markdown("AI tumhara interview lega aur har answer pe **detailed feedback** dega! 🎯")
+elif page == "Mock Interview":
+    st.markdown("### Mock Interview")
+    st.markdown("Practice interview questions tailored to your resume and receive immediate AI feedback.")
 
     if not st.session_state.resume_text:
         need_analysis()
     else:
         if not st.session_state.interview_questions:
             col1, col2, col3 = st.columns(3)
-            role       = col1.text_input("Target Role", placeholder="Software Engineer at Google")
+            role       = col1.text_input("Target Role", placeholder="Software Engineer")
             difficulty = col2.select_slider("Difficulty", ["Easy", "Medium", "Hard"], value="Medium")
             q_type     = col3.selectbox("Question Type", ["Mixed", "Technical", "Behavioral", "HR"])
 
-            if st.button("🎤 Start Interview", use_container_width=True):
+            if st.button("Start Interview", use_container_width=True):
                 if not role:
-                    st.warning("Role daalo pehle!")
+                    st.warning("Please enter your target role.")
                 else:
-                    with st.spinner("Interview questions generate ho rahe hain..."):
+                    with st.spinner("Generating interview questions…"):
                         raw = generate_interview_questions(
                             st.session_state.resume_text,
                             st.session_state.jd_text,
@@ -564,43 +939,41 @@ elif page == "🎤 Mock Interview":
             curr = st.session_state.current_q
             role = st.session_state.interview_role
 
-            # Progress bar
             st.progress((curr) / len(qs))
             st.markdown(f"**Question {curr+1} of {len(qs)}** — {role}")
             st.markdown("---")
-            st.markdown(f"### 💬 {qs[curr]}")
+            st.markdown(f"### {qs[curr]}")
             st.markdown("")
 
             answer = st.text_area(
                 "Your Answer:",
                 height=160,
-                placeholder="Yahan apna jawab likho... (STAR format use karo: Situation, Task, Action, Result)",
+                placeholder="Type your response here…",
                 key=f"ans_{curr}"
             )
 
             col1, col2, col3 = st.columns(3)
 
-            if col1.button("✅ Submit & Get Feedback"):
+            if col1.button("Submit & Get Feedback"):
                 if answer.strip():
-                    with st.spinner("AI feedback aa raha hai..."):
+                    with st.spinner("Analyzing answer…"):
                         feedback = get_interview_feedback(qs[curr], answer, role)
                     st.markdown("---")
-                    st.markdown("#### 🧠 AI Feedback:")
+                    st.markdown("#### AI Feedback")
                     st.info(feedback)
                     st.session_state.interview_answers[curr] = answer
                 else:
-                    st.warning("Pehle answer likho!")
+                    st.warning("Please enter an answer before submitting.")
 
-            if col2.button("⏭️ Next Question"):
+            if col2.button("Next Question"):
                 if curr < len(qs) - 1:
                     st.session_state.current_q += 1
                     st.rerun()
                 else:
-                    st.warning("Ye last question hai! Finish karo.")
+                    st.warning("This is the final question. Finish interview to view summary.")
 
-            if col3.button("🏁 Finish Interview"):
-                st.balloons()
-                st.success("🎉 Interview complete! Bahut achha kiya bhai!")
+            if col3.button("Finish Interview"):
+                st.success("Interview completed.")
                 answered = sum(1 for a in st.session_state.interview_answers if a)
                 st.metric("Questions Answered", f"{answered}/{len(qs)}")
                 st.session_state.interview_questions = []
@@ -611,20 +984,20 @@ elif page == "🎤 Mock Interview":
 # ══════════════════════════════════════════════════════════════════════════════
 # SALARY ESTIMATOR  (NEW)
 # ══════════════════════════════════════════════════════════════════════════════
-elif page == "💰 Salary Estimator":
+elif page == "Salary Estimator":
     st.markdown("### Salary Estimator")
-    st.markdown("Indian job market ke liye **realistic salary range** jaano! 💰")
+    st.markdown("Estimate realistic salary ranges for target roles and locations.")
 
     col1, col2 = st.columns(2)
     role       = col1.text_input("Target Role", placeholder="Software Engineer")
-    city       = col2.text_input("City", placeholder="Bangalore / Mumbai / Remote / India")
+    city       = col2.text_input("City", placeholder="Bangalore, Remote, India")
     experience = st.slider("Years of Experience", 0, 20, 0)
 
-    if st.button("💰 Estimate My Salary", use_container_width=True):
+    if st.button("Estimate My Salary", use_container_width=True):
         if not role:
-            st.warning("Role daalo pehle!")
+            st.warning("Please enter your target role.")
         else:
-            with st.spinner("Market data analyze ho raha hai..."):
+            with st.spinner("Analyzing market data…"):
                 result = estimate_salary(
                     role, city, experience,
                     st.session_state.resume_skills
@@ -636,22 +1009,22 @@ elif page == "💰 Salary Estimator":
 # ══════════════════════════════════════════════════════════════════════════════
 # LINKEDIN OPTIMIZER  (NEW)
 # ══════════════════════════════════════════════════════════════════════════════
-elif page == "🔗 LinkedIn Optimizer":
+elif page == "LinkedIn Optimizer":
     st.markdown("### LinkedIn Profile Optimizer")
-    st.markdown("AI tumhara **LinkedIn headline, About section aur skills** optimize karega! 🔗")
+    st.markdown("Optimize your LinkedIn headline, About section, and skills for target roles.")
 
     if not st.session_state.resume_text:
         need_analysis()
     else:
         target_role = st.text_input(
             "Target Role for LinkedIn",
-            placeholder="e.g. Machine Learning Engineer | Python Developer"
+            placeholder="Machine Learning Engineer"
         )
-        if st.button("🔗 Optimize My LinkedIn", use_container_width=True):
+        if st.button("Optimize My LinkedIn", use_container_width=True):
             if not target_role:
-                st.warning("Target role daalo!")
+                st.warning("Please enter your target role.")
             else:
-                with st.spinner("LinkedIn content optimize ho raha hai..."):
+                with st.spinner("Optimizing LinkedIn content…"):
                     result = optimize_linkedin(
                         st.session_state.resume_text,
                         target_role
@@ -659,7 +1032,7 @@ elif page == "🔗 LinkedIn Optimizer":
                 st.markdown("---")
                 st.markdown(result)
                 st.download_button(
-                    "📥 Download LinkedIn Content",
+                    "Download LinkedIn Content",
                     data=result,
                     file_name="linkedin_optimized.txt",
                     mime="text/plain"
@@ -669,36 +1042,36 @@ elif page == "🔗 LinkedIn Optimizer":
 # ══════════════════════════════════════════════════════════════════════════════
 # REAL-TIME TAILORING  (NEW)
 # ══════════════════════════════════════════════════════════════════════════════
-elif page == "⚡ Real-time Tailoring":
+elif page == "Real-time Tailoring":
     st.markdown("### Real-time Resume Tailoring")
-    st.markdown("**1-click mein apna resume target JD ke liye tailor karo!** ⚡")
+    st.markdown("Tailor your resume to a target job description in one click.")
 
     if not st.session_state.resume_text:
         need_analysis()
     elif not st.session_state.jd_text:
-        st.warning("⬅️ Pehle sidebar mein Job Description paste karo!")
+        st.warning("Please paste a Job Description in the sidebar.")
     else:
         col1, col2 = st.columns(2)
         with col1:
-            st.markdown("#### 📄 Your Current Resume")
+            st.markdown("#### Your Current Resume")
             st.text_area("", value=st.session_state.resume_text[:800] + "...",
                          height=200, disabled=True, label_visibility="collapsed")
         with col2:
-            st.markdown("#### 📋 Target Job Description")
+            st.markdown("#### Target Job Description")
             st.text_area("", value=st.session_state.jd_text[:800] + "...",
                          height=200, disabled=True, label_visibility="collapsed")
 
         st.markdown("---")
-        if st.button("⚡ Tailor My Resume Now", use_container_width=True):
-            with st.spinner("AI tera resume tailor kar raha hai..."):
+        if st.button("Tailor My Resume", use_container_width=True):
+            with st.spinner("Tailoring resume…"):
                 result = realtime_resume_tailor(
                     st.session_state.resume_text,
                     st.session_state.jd_text
                 )
-            st.markdown("### ✅ Tailoring Results:")
+            st.markdown("### Tailoring Results")
             st.markdown(result)
             st.download_button(
-                "📥 Download Tailoring Report",
+                "Download Tailoring Report",
                 data=result,
                 file_name="resume_tailoring_report.txt",
                 mime="text/plain"
@@ -708,23 +1081,23 @@ elif page == "⚡ Real-time Tailoring":
 # ══════════════════════════════════════════════════════════════════════════════
 # APPLICATION TRACKER  (NEW)
 # ══════════════════════════════════════════════════════════════════════════════
-elif page == "📊 Application Tracker":
+elif page == "Application Tracker":
     st.markdown("### Application Tracker")
-    st.markdown("Apni **sab job applications ek jagah** track karo! 📊")
+    st.markdown("Track all your job applications in one place.")
 
     # Stats
     apps = st.session_state.applications
     if apps:
         df = pd.DataFrame(apps)
         c1, c2, c3, c4 = st.columns(4)
-        c1.metric("📨 Total Applied",  len(df))
-        c2.metric("🎯 Interviews",     len(df[df.status.isin(["Interview Scheduled","Interview Done"])]))
-        c3.metric("🎉 Offers",         len(df[df.status == "Offer Received"]))
-        c4.metric("❌ Rejected",       len(df[df.status == "Rejected"]))
+        c1.metric("Total Applied",  len(df))
+        c2.metric("Interviews",     len(df[df.status.isin(["Interview Scheduled","Interview Done"])]))
+        c3.metric("Offers",         len(df[df.status == "Offer Received"]))
+        c4.metric("Rejected",       len(df[df.status == "Rejected"]))
         st.markdown("---")
 
     # Add new application
-    with st.expander("➕ New Application Add Karo", expanded=not apps):
+    with st.expander("Add New Application", expanded=not apps):
         col1, col2 = st.columns(2)
         company  = col1.text_input("Company Name", placeholder="Google", key="app_co")
         role     = col2.text_input("Role Applied",  placeholder="Software Engineer", key="app_role")
@@ -739,19 +1112,19 @@ elif page == "📊 Application Tracker":
         source   = col6.selectbox("Applied Via", ["LinkedIn", "Naukri", "Company Website", "Referral", "Other"], key="app_src")
         notes    = st.text_area("Notes", placeholder="HR name, next steps, follow-up date...", key="app_notes")
 
-        if st.button("✅ Add Application", use_container_width=True):
+        if st.button("Add Application", use_container_width=True):
             if company and role:
                 st.session_state.applications.append({
                     "company": company, "role": role, "status": status,
                     "date": str(date), "salary": salary,
                     "source": source, "notes": notes
                 })
-                st.success(f"✅ {company} — {role} added!")
+                st.success(f"{company} — {role} added")
                 st.rerun()
 
     # Display applications
     if apps:
-        st.markdown("### 📋 All Applications")
+        st.markdown("### All Applications")
         status_filter = st.selectbox("Filter by Status", ["All"] + ["Applied","Interview Scheduled","Interview Done","Offer Received","Rejected","Waitlisted"])
 
         filtered = apps if status_filter == "All" else [a for a in apps if a["status"] == status_filter]
@@ -760,26 +1133,21 @@ elif page == "📊 Application Tracker":
             with st.container():
                 col1, col2, col3, col4 = st.columns([3, 2, 2, 1])
                 col1.markdown(f"**{app['company']}** — {app['role']}")
-                col2.markdown(f"📅 {app['date']}")
-                status_colors = {
-                    "Applied": "🔵", "Interview Scheduled": "🟡",
-                    "Interview Done": "🟠", "Offer Received": "🟢",
-                    "Rejected": "🔴", "Waitlisted": "⚪"
-                }
-                col3.markdown(f"{status_colors.get(app['status'],'⚪')} {app['status']}")
-                if col4.button("🗑️", key=f"del_{i}"):
+                col2.markdown(f"{app['date']}")
+                col3.markdown(f"{app['status']}")
+                if col4.button("Delete", key=f"del_{i}"):
                     idx = st.session_state.applications.index(app)
                     st.session_state.applications.pop(idx)
                     st.rerun()
                 if app.get("notes"):
-                    st.caption(f"📝 {app['notes']}")
+                    st.caption(f"{app['notes']}")
                 st.markdown("---")
 
         # Export
-        if st.button("📥 Export as CSV"):
+        if st.button("Export as CSV"):
             csv = pd.DataFrame(apps).to_csv(index=False)
             st.download_button(
-                "📥 Download CSV",
+                "Download CSV",
                 data=csv,
                 file_name="job_applications.csv",
                 mime="text/csv"
